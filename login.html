@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUMINA • Acesso</title>
+  <link rel="stylesheet" href="login.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  <!-- Bolhas de Fundo Animadas -->
+  <div class="bolhas">
+    <div class="bolha" style="--i:11; --cor:#ff6b6b"></div>
+    <div class="bolha" style="--i:12; --cor:#6b66ff"></div>
+    <div class="bolha" style="--i:24; --cor:#6bd5ff"></div>
+    <div class="bolha" style="--i:10; --cor:#ffb46b"></div>
+    <div class="bolha" style="--i:14; --cor:#b46bff"></div>
+    <div class="bolha" style="--i:23; --cor:#6bffb4"></div>
+  </div>
+
+  <!-- Container Principal -->
+  <div class="login-container">
+    <!-- Logo Estrela -->
+    <div class="logo">
+      <svg class="estrela" viewBox="0 0 100 100">
+        <path d="M50 0 Q70 30 100 50 Q70 70 50 100 Q30 70 0 50 Q30 30 50 0 Z" fill="url(#gradient)" />
+        <defs>
+          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF6B6B" />
+            <stop offset="50%" stop-color="#6B66FF" />
+            <stop offset="100%" stop-color="#6BD5FF" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <h1>LUMINA</h1>
+    </div>
+
+    <!-- Formulário -->
+    <form class="login-form">
+      <div class="input-group">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="email" placeholder=" " required />
+        <label>E-mail</label>
+        <div class="borda-animada"></div>
+      </div>
+
+      <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="senha" placeholder=" " required />
+        <label>Senha</label>
+        <div class="borda-animada"></div>
+        <button type="button" class="mostrar-senha">
+          <i class="fas fa-eye"></i>
+        </button>
+      </div>
+
+      <button type="submit" class="btn-login">
+        <span>Entrar</span>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+
+      <div class="divisor">
+        <span>ou</span>
+      </div>
+
+      <button type="button" class="btn-google">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+        Continuar com Google
+      </button>
+
+      <div class="links">
+        <a href="#">Criar conta</a>
+        <a href="#">Esqueci a senha</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Firebase + Lógica de Login -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      GoogleAuthProvider, 
+      signInWithPopup, 
+      onAuthStateChanged 
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // Configuração do Firebase (lumina-7a310)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHX27a3TMcRFUcFux5sKZRF6z46xqKiTI",
+      authDomain: "lumina-7a310.firebaseapp.com",
+      databaseURL: "https://lumina-7a310-default-rtdb.firebaseio.com",
+      projectId: "lumina-7a310",
+      storageBucket: "lumina-7a310.appspot.com", // 🔥 corrigido
+      messagingSenderId: "410558436005",
+      appId: "1:410558436005:web:fd3cc807162655b8b8734c"
+    };
+
+    // Inicializar Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    // Quando a página carregar
+    window.addEventListener('DOMContentLoaded', () => {
+      const form = document.querySelector('.login-form');
+      const emailInput = document.getElementById('email');
+      const senhaInput = document.getElementById('senha');
+      const btnLogin = form.querySelector('.btn-login');
+      const btnGoogle = document.querySelector('.btn-google');
+
+      // Toggle mostrar/esconder senha
+      document.querySelectorAll('.mostrar-senha').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const input = e.currentTarget.parentElement.querySelector('input');
+          const icon = e.currentTarget.querySelector('i');
+          if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+          } else {
+            input.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+          }
+        });
+      });
+
+      // Login com email e senha
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        btnLogin.disabled = true;
+        btnLogin.innerHTML = '<span>Entrando...</span><i class="fas fa-spinner fa-spin"></i>';
+
+        const email = emailInput.value;
+        const senha = senhaInput.value;
+
+        signInWithEmailAndPassword(auth, email, senha)
+          .then(() => {
+            btnLogin.innerHTML = '<span>Acesso confirmado!</span><i class="fas fa-check"></i>';
+            setTimeout(() => {
+              window.location.href = 'chat.html';
+            }, 1000);
+          })
+          .catch((error) => {
+            btnLogin.disabled = false;
+            btnLogin.innerHTML = '<span>Entrar</span><i class="fas fa-arrow-right"></i>';
+            alert("Erro ao entrar: " + error.message);
+          });
+      });
+
+      // Login com Google
+      btnGoogle.addEventListener('click', () => {
+        signInWithPopup(auth, provider)
+          .then(() => {
+            window.location.href = '../html/chat.html';
+          })
+          .catch((error) => {
+            alert("Erro no login com Google: " + error.message);
+          });
+      });
+
+      // Verifica se já está logado para redirecionar direto
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          window.location.href = 'chat.html';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
